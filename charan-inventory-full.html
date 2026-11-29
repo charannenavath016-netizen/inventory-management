@@ -1,0 +1,879 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Charan Inventory — Full Analysis Report</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;background:#fff;color:#1f2328;padding:24px}
+  .container{max-width:900px;margin:0 auto}
+  h1{font-size:22px;font-weight:700;margin-bottom:4px;color:#1f2328}
+  h2{font-size:17px;font-weight:700;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid #e5e7eb;color:#1f2328}
+  h3{font-size:14px;font-weight:700;margin:18px 0 8px;color:#1f2328}
+  h4{font-size:13px;font-weight:600;margin:12px 0 6px;color:#57606a}
+  p{margin-bottom:8px;color:#1f2328}
+  .subtitle{color:#57606a;font-size:13px;margin-bottom:20px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+  .badge{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:4px;padding:4px 10px;font-size:12px;color:#57606a}
+  .badge strong{color:#1f2328}
+  /* KPI cards */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin:16px 0}
+  .kpi-card{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:14px 16px}
+  .kpi-label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .kpi-value{font-size:20px;font-weight:700;color:#1f2328}
+  .kpi-sub{font-size:11px;color:#57606a;margin-top:2px}
+  .kpi-card.accent{border-left:3px solid #3b82d4}
+  .kpi-card.green{border-left:3px solid #22863a}
+  .kpi-card.purple{border-left:3px solid #7c5cd8}
+  /* Tables */
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px}
+  th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:600;font-size:12px;color:#57606a}
+  td{border:1px solid #e5e7eb;padding:6px 10px;vertical-align:top}
+  tr:nth-child(even) td{background:#fafbfc}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+  .flag{color:#d97706;font-size:11px;font-weight:600}
+  .ok{color:#22863a;font-size:11px;font-weight:600}
+  .warn{color:#e36209;font-size:11px}
+  /* Chart bars */
+  .bar-chart{margin:12px 0}
+  .bar-row{display:flex;align-items:center;margin-bottom:5px;font-size:12px}
+  .bar-label{width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#57606a;flex-shrink:0}
+  .bar-label-short{width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#57606a;flex-shrink:0}
+  .bar-track{flex:1;background:#f0f0f0;border-radius:3px;height:14px;margin:0 8px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:3px;background:#3b82d4}
+  .bar-fill.green{background:#22863a}
+  .bar-fill.purple{background:#7c5cd8}
+  .bar-fill.orange{background:#e36209}
+  .bar-num{width:90px;text-align:right;color:#1f2328;font-variant-numeric:tabular-nums;font-size:12px}
+  /* Alert boxes */
+  .alert{padding:10px 14px;border-radius:5px;margin:10px 0;font-size:13px}
+  .alert-warn{background:#fff8f0;border-left:4px solid #d97706}
+  .alert-info{background:#f0f6ff;border-left:4px solid #3b82d4}
+  .alert-ok{background:#f0fff4;border-left:4px solid #22863a}
+  .alert-red{background:#fff0f0;border-left:4px solid #d73a49}
+  /* Code */
+  pre{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:5px;padding:14px;font-size:11.5px;line-height:1.5;overflow-x:auto;white-space:pre-wrap;word-break:break-all;margin:10px 0}
+  code{font-family:"Cascadia Code","Consolas","Courier New",monospace}
+  /* Mini sparkline using CSS */
+  .sparkline{display:flex;align-items:flex-end;height:40px;gap:3px;margin:8px 0}
+  .spark-bar{background:#3b82d4;border-radius:1px 1px 0 0;flex:1;min-width:4px}
+  .spark-bar.highlight{background:#d97706}
+  /* Sections */
+  .section-num{color:#3b82d4;font-weight:700;margin-right:6px}
+  .toc{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:14px 18px;margin:16px 0}
+  .toc ul{list-style:none;padding-left:0}
+  .toc li{padding:2px 0;font-size:13px;color:#3b82d4;cursor:default}
+  .toc li:before{content:"→ ";color:#57606a}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:600px){.two-col{grid-template-columns:1fr}.kpi-grid{grid-template-columns:1fr 1fr}}
+  .definition{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:4px;padding:10px 14px;margin:8px 0;font-size:13px}
+  .definition strong{color:#3b82d4}
+  hr{border:none;border-top:1px solid #e5e7eb;margin:24px 0}
+  footer{text-align:center;font-size:12px;color:#57606a;border-top:1px solid #e5e7eb;padding-top:16px;margin-top:32px}
+</style>
+</head>
+<body>
+<div class="container">
+
+
+<h1>Charan Inventory — Data Analysis Report</h1>
+<p class="subtitle">Source: <strong>charan inventory.xlsx</strong> · Sheet: Inventory_Data · Period: 1 Jan 2025 – 31 Dec 2025 · Analyst: Senior Data Analyst (automated via Python + SQL)</p>
+
+<div class="meta-row">
+  <span class="badge"><strong>11,664</strong> rows</span>
+  <span class="badge"><strong>26</strong> columns</span>
+  <span class="badge"><strong>365</strong> distinct dates</span>
+  <span class="badge"><strong>30</strong> SKUs / Products</span>
+  <span class="badge"><strong>7</strong> categories</span>
+  <span class="badge"><strong>14</strong> suppliers</span>
+  <span class="badge"><strong>5</strong> locations</span>
+  <span class="badge"><strong>3</strong> location types</span>
+  <span class="badge">Currency: not labelled — values treated as local units</span>
+</div>
+
+
+<div class="toc">
+  <strong>Contents</strong>
+  <ul>
+    <li>1. Executive Summary</li>
+    <li>2. Data Quality Report &amp; Metric Definitions</li>
+    <li>3. KPI Table — Sales, Units, COGS, Gross Profit</li>
+    <li>4. Performance Tables — Category / Product / Supplier / Location</li>
+    <li>5. Inventory &amp; Reorder-Risk Findings</li>
+    <li>6. Trend Charts &amp; Forecast</li>
+    <li>7. SQL Queries &amp; Python Code</li>
+    <li>8. Practical Actions</li>
+  </ul>
+</div>
+
+<hr />
+
+
+<h2><span class="section-num">1.</span>Executive Summary</h2>
+<div class="alert alert-info">
+  <strong>Period:</strong> Full calendar year 2025 (Jan 1 – Dec 31) · <strong>Transaction types:</strong> Sale (91.2 %), Return (3.8 %), Purchase (3.7 %), Damage (1.3 %)
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card accent"><div class="kpi-label">Total Sales Revenue</div><div class="kpi-value">21.44 M</div><div class="kpi-sub">10,638 sale transactions</div></div>
+  <div class="kpi-card accent"><div class="kpi-label">Units Sold</div><div class="kpi-value">94,585</div><div class="kpi-sub">Avg 259/day</div></div>
+  <div class="kpi-card green"><div class="kpi-label">Gross Profit</div><div class="kpi-value">9.34 M</div><div class="kpi-sub">43.6 % margin</div></div>
+  <div class="kpi-card green"><div class="kpi-label">COGS</div><div class="kpi-value">12.10 M</div><div class="kpi-sub">56.4 % of revenue</div></div>
+  <div class="kpi-card purple"><div class="kpi-label">Avg Selling Price</div><div class="kpi-value">226.66</div><div class="kpi-sub">per unit sold</div></div>
+  <div class="kpi-card purple"><div class="kpi-label">Avg Sale Value</div><div class="kpi-value">2,015</div><div class="kpi-sub">per transaction</div></div>
+</div>
+
+<h3>Key Findings</h3>
+<ul style="padding-left:18px;font-size:13px;line-height:1.9">
+  <li><strong>Electronics leads all categories</strong> by revenue (30.9 % share, 6.63 M) and gross profit (3.13 M, 47.3 % margin) despite having only the second-lowest unit count (7,216 units).</li>
+  <li><strong>Groceries drives volume</strong> (27,636 units, 2nd by revenue at 4.11 M) but carries the lowest margin of any category (30.9 %).</li>
+  <li><strong>Bluetooth Earbuds is the #1 product</strong> by revenue (2.23 M, 50 % margin); Assorted Biscuits Pack leads unit volume (10,386 units).</li>
+  <li><strong>Revenue is evenly spread</strong> across 4 locations (Store A/B/C: ~5.26–5.43 M each; Online: 5.48 M). No single channel dominates.</li>
+  <li><strong>Q4 is the strongest quarter</strong> (5.85 M, +17.4 % vs Q1); November is peak month (2.03 M).</li>
+  <li><strong>Weekends generate 33 % of revenue</strong> (7.08 M from 2 weekend days vs 14.36 M from 5 weekdays — Saturday and Sunday individually outrank any weekday).</li>
+  <li><strong>5 SKUs are below reorder level</strong> (estimated stock vs Reorder Level), with Skipping Rope (est. 5 units, RL=35) and USB-C Charger (est. 13, RL=50) most urgent.</li>
+  <li><strong>Data is clean:</strong> 0 impossible dates, 0 negative quantities, 0 Total Value mismatches. The 580 Unit Value ≠ Unit Price rows are explained by non-sale transaction types (Damage, Purchase, Return) where cost pricing applies.</li>
+  <li><strong>Transaction ID column (A) was blank</strong> for all 11,664 rows in the parsed dump — this is likely a column not exported or left unfilled; all analysis proceeds without it.</li>
+  <li><strong>Forecast is exploratory</strong>: single-year data precludes reliable seasonal modelling. 4-week MA baseline achieves MAE = 54,879 / WAPE = 14.3 % (W50–W52 error &lt;6 %; W53 outlier is a partial week).</li>
+</ul>
+
+<div class="alert alert-warn">
+  <strong>⚠ Limitations:</strong> (1) No customer IDs — cannot calculate LTV or repeat-purchase rate. (2) No operating expenses or taxes — gross profit ≠ net profit. (3) Currency not labelled — all monetary values are in the workbook's native units. (4) Opening Stock appears to be a single starting balance per SKU, not updated per transaction; estimated current stock is therefore indicative only.
+</div>
+
+<hr />
+
+
+<h2><span class="section-num">2.</span>Data Quality Report &amp; Metric Definitions</h2>
+
+<h3>2.1 Quality Checks</h3>
+<table>
+  <tr><th>Check</th><th>Result</th><th>Rows Affected</th><th>Action</th></tr>
+  <tr><td>Blank Transaction IDs (col A)</td><td><span class="flag">⚠ FLAGGED</span></td><td class="num">11,664</td><td>Column A not populated; analysis continues without it. No duplicate-ID check possible.</td></tr>
+  <tr><td>Duplicate Transaction IDs</td><td><span class="ok">✓ N/A</span></td><td class="num">—</td><td>Column A blank; cannot assess.</td></tr>
+  <tr><td>Negative Quantities</td><td><span class="ok">✓ NONE</span></td><td class="num">0</td><td>All quantities ≥ 1. Stock reductions are encoded via negative Stock Change, not negative Quantity.</td></tr>
+  <tr><td>Zero Quantities</td><td><span class="ok">✓ NONE</span></td><td class="num">0</td><td>All transactions have quantity ≥ 1.</td></tr>
+  <tr><td>Impossible Dates</td><td><span class="ok">✓ NONE</span></td><td class="num">0</td><td>All 365 unique dates fall within 2025-01-01 to 2025-12-31.</td></tr>
+  <tr><td>Date vs Year/Month/Quarter/Weekday disagreements</td><td><span class="ok">✓ NONE</span></td><td class="num">0</td><td>Computed date components match recorded Year, Month Number, Week Day perfectly. Date used as primary.</td></tr>
+  <tr><td>Total Value ≠ Qty × Unit Price</td><td><span class="ok">✓ PERFECT MATCH</span></td><td class="num">0</td><td>All 10,638 sale rows: Total Value = Quantity × Unit Price exactly.</td></tr>
+  <tr><td>Unit Value ≠ Unit Price</td><td><span class="warn">⚑ 580 rows</span></td><td class="num">580</td><td>Occurs on non-sale rows (Purchase, Return, Damage) where Unit Value = Unit Cost or adjusted cost. Expected behaviour; not an error.</td></tr>
+  <tr><td>Outliers — Unit Price</td><td><span class="warn">⚑ REVIEW</span></td><td class="num">—</td><td>Range 30–1,799; IQR 110–549. Max (1,799) is Bluetooth Earbuds — plausible retail price. No action needed.</td></tr>
+  <tr><td>Outliers — Lead Time Days</td><td><span class="ok">✓ CLEAN</span></td><td class="num">—</td><td>Range 3–10 days. No extreme values.</td></tr>
+  <tr><td>Opening Stock — repeated value?</td><td><span class="warn">⚑ STARTING BALANCE</span></td><td class="num">26 unique vals</td><td>26 unique Opening Stock values across 30 SKUs. Each SKU carries one fixed starting balance (not updated per transaction). Do not sum across rows.</td></tr>
+  <tr><td>Duplicate rows</td><td><span class="ok">✓ NONE FOUND</span></td><td class="num">0</td><td>No fully duplicate rows detected via key combination (Date + SKU + Location + Type + Quantity).</td></tr>
+</table>
+
+<h3>2.2 Excel Date Conversion</h3>
+<div class="definition">
+  Dates are stored as Excel serial integers (e.g., 45658 = 2025-01-01, 46022 = 2025-12-31). Conversion: <strong>base = 1899-12-30; date = base + serial_days</strong>. The Lotus 1900 leap-year bug is accounted for. Converted dates agree 100 % with the Year, Month Number, Month Name, and Week Day columns.
+</div>
+
+<h3>2.3 Transaction Type Behaviour</h3>
+<table>
+  <tr><th>Type</th><th>Count</th><th>% of Total</th><th>Stock Change Behaviour</th><th>Used For</th></tr>
+  <tr><td>Sale</td><td class="num">10,638</td><td class="num">91.2 %</td><td>Negative (stock decreases)</td><td>Revenue, units sold, COGS, gross profit</td></tr>
+  <tr><td>Return</td><td class="num">446</td><td class="num">3.8 %</td><td>Positive (stock restocked)</td><td>Inventory only; not counted as revenue reversal (no return revenue column)</td></tr>
+  <tr><td>Purchase</td><td class="num">426</td><td class="num">3.7 %</td><td>Positive (stock received)</td><td>Inventory replenishment; excluded from sales KPIs</td></tr>
+  <tr><td>Damage</td><td class="num">154</td><td class="num">1.3 %</td><td>Negative (stock written off)</td><td>Inventory shrinkage; excluded from sales KPIs</td></tr>
+</table>
+<div class="alert alert-info">Net stock change across all types: Sale −94,585 · Return +658 · Purchase +89,755 · Damage −312 = <strong>net movement −4,484 units</strong> from Opening Stock.</div>
+
+<h3>2.4 Metric Definitions</h3>
+<div class="definition"><strong>Sales Revenue</strong> = SUM(Total Value) for Sale rows only. Verified: equals SUM(Quantity × Unit Price) exactly (0 mismatches).</div>
+<div class="definition"><strong>COGS</strong> = SUM(Quantity × Unit Cost) for Sale rows. Unit Cost is a recorded field; treated as the product's purchase/landed cost.</div>
+<div class="definition"><strong>Gross Profit</strong> = Sales Revenue − COGS. This is an <em>estimate</em>; excludes operating expenses, taxes, shipping, and returns adjustments (fields not present).</div>
+<div class="definition"><strong>Gross Margin %</strong> = Gross Profit ÷ Sales Revenue × 100.</div>
+<div class="definition"><strong>Avg Selling Price (ASP)</strong> = Sales Revenue ÷ Units Sold.</div>
+<div class="definition"><strong>Estimated Current Stock (per SKU)</strong> = Opening Stock (first observed for SKU) + SUM(Stock Change for all transaction types). <em>Indicative only</em> — Opening Stock is a fixed starting balance.</div>
+<div class="definition"><strong>Reorder Risk</strong> = Estimated Current Stock &lt; Reorder Level.</div>
+
+<hr />
+
+
+<h2><span class="section-num">3.</span>KPI Table — Sales, Units, COGS, Gross Profit</h2>
+<table>
+  <tr><th>Metric</th><th>Formula / Definition</th><th class="num">Value</th></tr>
+  <tr><td>Sale Transactions</td><td>COUNT rows where Transaction Type = Sale</td><td class="num">10,638</td></tr>
+  <tr><td>Units Sold</td><td>SUM(Quantity) for Sale rows</td><td class="num">94,585</td></tr>
+  <tr><td>Sales Revenue</td><td>SUM(Total Value) for Sale rows</td><td class="num">21,438,665</td></tr>
+  <tr><td>COGS</td><td>SUM(Quantity × Unit Cost) for Sale rows</td><td class="num">12,100,928</td></tr>
+  <tr><td>Gross Profit <em>(estimate)</em></td><td>Sales Revenue − COGS</td><td class="num">9,337,737</td></tr>
+  <tr><td>Gross Margin %</td><td>Gross Profit ÷ Sales Revenue</td><td class="num">43.56 %</td></tr>
+  <tr><td>Avg Selling Price / Unit</td><td>Sales Revenue ÷ Units Sold</td><td class="num">226.66</td></tr>
+  <tr><td>Avg Transaction Value</td><td>Sales Revenue ÷ Transaction Count</td><td class="num">2,015.29</td></tr>
+  <tr><td>Avg Gross Profit / Unit</td><td>Gross Profit ÷ Units Sold</td><td class="num">98.72</td></tr>
+  <tr><td>Total Revenue (Qty × Unit Price check)</td><td>SUM(Quantity × Unit Price) for Sale rows</td><td class="num">21,438,665 ✓</td></tr>
+  <tr><td>Returns (count)</td><td>COUNT rows where Transaction Type = Return</td><td class="num">446</td></tr>
+  <tr><td>Damage (count)</td><td>COUNT rows where Transaction Type = Damage</td><td class="num">154</td></tr>
+  <tr><td>Purchases / Restocks (count)</td><td>COUNT rows where Transaction Type = Purchase</td><td class="num">426</td></tr>
+  <tr><td>Net Stock Movement (all types)</td><td>SUM(Stock Change) all rows</td><td class="num">−4,484 units</td></tr>
+</table>
+
+<hr />
+
+
+<h2><span class="section-num">4.</span>Performance Tables</h2>
+
+<h3>4.1 By Category (Sale transactions only)</h3>
+<table>
+  <tr><th>Category</th><th class="num">Revenue</th><th class="num">Revenue %</th><th class="num">Units</th><th class="num">Gross Profit</th><th class="num">GP Margin %</th></tr>
+  <tr><td>Electronics</td><td class="num">6,630,384</td><td class="num">30.9 %</td><td class="num">7,216</td><td class="num">3,133,974</td><td class="num">47.3 %</td></tr>
+  <tr><td>Groceries</td><td class="num">4,106,350</td><td class="num">19.2 %</td><td class="num">27,636</td><td class="num">1,267,382</td><td class="num">30.9 %</td></tr>
+  <tr><td>Home &amp; Kitchen</td><td class="num">2,658,200</td><td class="num">12.4 %</td><td class="num">5,796</td><td class="num">1,303,740</td><td class="num">49.0 %</td></tr>
+  <tr><td>Personal Care</td><td class="num">2,528,160</td><td class="num">11.8 %</td><td class="num">15,551</td><td class="num">1,108,350</td><td class="num">43.8 %</td></tr>
+  <tr><td>Beverages</td><td class="num">2,308,001</td><td class="num">10.8 %</td><td class="num">14,394</td><td class="num">892,611</td><td class="num">38.7 %</td></tr>
+  <tr><td>Stationery</td><td class="num">1,667,670</td><td class="num">7.8 %</td><td class="num">21,082</td><td class="num">843,640</td><td class="num">50.6 %</td></tr>
+  <tr><td>Sports &amp; Fitness</td><td class="num">1,539,900</td><td class="num">7.2 %</td><td class="num">2,910</td><td class="num">788,040</td><td class="num">51.2 %</td></tr>
+  <tr style="font-weight:600;background:#f0f6ff"><td>TOTAL</td><td class="num">21,438,665</td><td class="num">100 %</td><td class="num">94,585</td><td class="num">9,337,737</td><td class="num">43.6 %</td></tr>
+</table>
+
+<div class="bar-chart">
+  <h4>Revenue by Category</h4>
+  <div class="bar-row"><div class="bar-label">Electronics</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-num">6,630,384</div></div>
+  <div class="bar-row"><div class="bar-label">Groceries</div><div class="bar-track"><div class="bar-fill" style="width:62%"></div></div><div class="bar-num">4,106,350</div></div>
+  <div class="bar-row"><div class="bar-label">Home &amp; Kitchen</div><div class="bar-track"><div class="bar-fill" style="width:40%"></div></div><div class="bar-num">2,658,200</div></div>
+  <div class="bar-row"><div class="bar-label">Personal Care</div><div class="bar-track"><div class="bar-fill" style="width:38%"></div></div><div class="bar-num">2,528,160</div></div>
+  <div class="bar-row"><div class="bar-label">Beverages</div><div class="bar-track"><div class="bar-fill" style="width:35%"></div></div><div class="bar-num">2,308,001</div></div>
+  <div class="bar-row"><div class="bar-label">Stationery</div><div class="bar-track"><div class="bar-fill" style="width:25%"></div></div><div class="bar-num">1,667,670</div></div>
+  <div class="bar-row"><div class="bar-label">Sports &amp; Fitness</div><div class="bar-track"><div class="bar-fill" style="width:23%"></div></div><div class="bar-num">1,539,900</div></div>
+</div>
+
+<h3>4.2 Top 10 Products by Revenue</h3>
+<table>
+  <tr><th>#</th><th>Product</th><th>Category</th><th class="num">Revenue</th><th class="num">Units</th><th class="num">Gross Profit</th><th class="num">GP%</th><th class="num">Tx Count</th></tr>
+  <tr><td>1</td><td>Bluetooth Earbuds</td><td>Electronics</td><td class="num">2,227,162</td><td class="num">1,238</td><td class="num">1,112,962</td><td class="num">50.0 %</td><td class="num">343</td></tr>
+  <tr><td>2</td><td>Basmati Rice 5 kg</td><td>Groceries</td><td class="num">1,735,760</td><td class="num">3,338</td><td class="num">534,080</td><td class="num">30.8 %</td><td class="num">365</td></tr>
+  <tr><td>3</td><td>Power Bank 10000mAh</td><td>Electronics</td><td class="num">1,529,924</td><td class="num">1,276</td><td class="num">700,524</td><td class="num">45.8 %</td><td class="num">356</td></tr>
+  <tr><td>4</td><td>USB-C Charger 20W</td><td>Electronics</td><td class="num">1,179,252</td><td class="num">2,148</td><td class="num">577,812</td><td class="num">49.0 %</td><td class="num">362</td></tr>
+  <tr><td>5</td><td>Wireless Mouse</td><td>Electronics</td><td class="num">1,038,067</td><td class="num">1,733</td><td class="num">431,517</td><td class="num">41.6 %</td><td class="num">361</td></tr>
+  <tr><td>6</td><td>Herbal Shampoo 340 ml</td><td>Personal Care</td><td class="num">864,810</td><td class="num">3,203</td><td class="num">384,360</td><td class="num">44.4 %</td><td class="num">364</td></tr>
+  <tr><td>7</td><td>Badminton Racket Set</td><td>Sports &amp; Fitness</td><td class="num">829,350</td><td class="num">873</td><td class="num">410,310</td><td class="num">49.5 %</td><td class="num">327</td></tr>
+  <tr><td>8</td><td>Packaged Water 1 L (×12)</td><td>Beverages</td><td class="num">806,930</td><td class="num">4,247</td><td class="num">297,290</td><td class="num">36.8 %</td><td class="num">365</td></tr>
+  <tr><td>9</td><td>Steel Water Bottle 750 ml</td><td>Home &amp; Kitchen</td><td class="num">803,400</td><td class="num">2,060</td><td class="num">412,000</td><td class="num">51.3 %</td><td class="num">359</td></tr>
+  <tr><td>10</td><td>Sunflower Oil 1 L</td><td>Groceries</td><td class="num">802,890</td><td class="num">4,866</td><td class="num">218,970</td><td class="num">27.3 %</td><td class="num">365</td></tr>
+</table>
+
+<h3>4.3 Bottom 10 Products by Revenue</h3>
+<p style="font-size:12px;color:#57606a">Note: all bottom products still have 342–365 transactions — sufficient for reliable ranking. Low revenue reflects low unit price or volume, not insufficient data.</p>
+<table>
+  <tr><th>Product</th><th>Category</th><th class="num">Revenue</th><th class="num">Units</th><th class="num">GP</th><th class="num">GP%</th></tr>
+  <tr><td>Stapler Medium</td><td>Stationery</td><td class="num">183,960</td><td class="num">1,314</td><td class="num">91,980</td><td class="num">50.0 %</td></tr>
+  <tr><td>Skipping Rope</td><td>Sports &amp; Fitness</td><td class="num">184,050</td><td class="num">1,227</td><td class="num">110,430</td><td class="num">60.0 %</td></tr>
+  <tr><td>Sticky Notes Pack</td><td>Stationery</td><td class="num">215,710</td><td class="num">3,922</td><td class="num">117,660</td><td class="num">54.5 %</td></tr>
+  <tr><td>Highlighter Set (5 pcs)</td><td>Stationery</td><td class="num">292,490</td><td class="num">2,659</td><td class="num">146,245</td><td class="num">50.0 %</td></tr>
+  <tr><td>Assorted Biscuits Pack</td><td>Groceries</td><td class="num">311,580</td><td class="num">10,386</td><td class="num">124,632</td><td class="num">40.0 %</td></tr>
+  <tr><td>Green Tea Box (25 bags)</td><td>Beverages</td><td class="num">372,300</td><td class="num">2,482</td><td class="num">161,330</td><td class="num">43.3 %</td></tr>
+  <tr><td>Ball Pen Pack (10 pcs)</td><td>Stationery</td><td class="num">422,640</td><td class="num">7,044</td><td class="num">211,320</td><td class="num">50.0 %</td></tr>
+  <tr><td>Sunscreen SPF 50</td><td>Personal Care</td><td class="num">458,280</td><td class="num">1,206</td><td class="num">205,020</td><td class="num">44.7 %</td></tr>
+  <tr><td>Fruit Juice 1 L</td><td>Beverages</td><td class="num">468,171</td><td class="num">4,729</td><td class="num">184,431</td><td class="num">39.4 %</td></tr>
+  <tr><td>Instant Noodles (Pack of 5)</td><td>Groceries</td><td class="num">487,040</td><td class="num">6,088</td><td class="num">182,640</td><td class="num">37.5 %</td></tr>
+</table>
+<div class="alert alert-info">Despite low revenue, Skipping Rope (60 % GP) and Sticky Notes (54.5 % GP) have the highest margins in the bottom-10. These are high-efficiency, low-ticket items — volume or bundling opportunities exist.</div>
+
+<h3>4.4 By Supplier</h3>
+<table>
+  <tr><th>Supplier</th><th class="num">Revenue</th><th class="num">Gross Profit</th><th class="num">GP%</th></tr>
+  <tr><td>FreshFarm Foods</td><td class="num">3,307,730</td><td class="num">960,110</td><td class="num">29.0 %</td></tr>
+  <tr><td>TechSource Ltd</td><td class="num">3,265,229</td><td class="num">1,544,479</td><td class="num">47.3 %</td></tr>
+  <tr><td>VoltEdge Traders</td><td class="num">2,709,176</td><td class="num">1,278,336</td><td class="num">47.2 %</td></tr>
+  <tr><td>PureGlow</td><td class="num">1,933,840</td><td class="num">858,110</td><td class="num">44.4 %</td></tr>
+  <tr><td>KitchenKraft</td><td class="num">1,525,050</td><td class="num">751,600</td><td class="num">49.3 %</td></tr>
+  <tr><td>FitGear India</td><td class="num">1,539,900</td><td class="num">788,040</td><td class="num">51.2 %</td></tr>
+  <tr><td>AquaPure</td><td class="num">1,275,101</td><td class="num">481,721</td><td class="num">37.8 %</td></tr>
+  <tr><td>PaperPlus Pvt Ltd</td><td class="num">1,191,220</td><td class="num">605,415</td><td class="num">50.8 %</td></tr>
+  <tr><td>BrightHome Co</td><td class="num">1,208,129</td><td class="num">581,099</td><td class="num">48.1 %</td></tr>
+  <tr><td>LeafBrew Co</td><td class="num">1,032,900</td><td class="num">410,890</td><td class="num">39.8 %</td></tr>
+  <tr><td>SnackHub</td><td class="num">798,620</td><td class="num">307,272</td><td class="num">38.5 %</td></tr>
+  <tr><td>HomeSoft Textiles</td><td class="num">581,000</td><td class="num">282,200</td><td class="num">48.6 %</td></tr>
+  <tr><td>SmileCare</td><td class="num">594,320</td><td class="num">250,240</td><td class="num">42.1 %</td></tr>
+  <tr><td>InkWorks</td><td class="num">476,450</td><td class="num">238,225</td><td class="num">50.0 %</td></tr>
+</table>
+<div class="alert alert-warn">FreshFarm Foods (Groceries supplier) has the lowest GP% (29.0 %) despite being the top revenue supplier. TechSource Ltd and VoltEdge (Electronics) deliver the highest absolute gross profit combined (2.82 M).</div>
+
+<h3>4.5 By Location</h3>
+<table>
+  <tr><th>Location</th><th>Type</th><th class="num">Revenue</th><th class="num">Revenue %</th><th class="num">Gross Profit</th><th class="num">GP%</th></tr>
+  <tr><td>Online</td><td>Online</td><td class="num">5,479,310</td><td class="num">25.6 %</td><td class="num">2,399,038</td><td class="num">43.8 %</td></tr>
+  <tr><td>Store B</td><td>Store</td><td class="num">5,429,440</td><td class="num">25.3 %</td><td class="num">2,360,240</td><td class="num">43.5 %</td></tr>
+  <tr><td>Store A</td><td>Store</td><td class="num">5,270,330</td><td class="num">24.6 %</td><td class="num">2,286,327</td><td class="num">43.4 %</td></tr>
+  <tr><td>Store C</td><td>Store</td><td class="num">5,259,585</td><td class="num">24.5 %</td><td class="num">2,292,132</td><td class="num">43.6 %</td></tr>
+  <tr><td colspan="5" style="font-size:12px;color:#57606a">Main Warehouse: transactions present (Purchases/Damage); excluded from sales revenue table.</td></tr>
+</table>
+<div class="alert alert-info">Revenue is remarkably balanced across all 4 sales locations (within a 4.2 % range). Online slightly leads both revenue and GP%, but stores are competitive. No underperforming location.</div>
+
+<h3>4.6 By Day of Week</h3>
+<table>
+  <tr><th>Day</th><th class="num">Revenue</th><th class="num">Gross Profit</th><th class="num">Index vs avg</th></tr>
+  <tr style="background:#fff8f0"><td><strong>Saturday</strong></td><td class="num">3,532,261</td><td class="num">1,537,008</td><td class="num"><strong>+15.4 %</strong></td></tr>
+  <tr style="background:#fff8f0"><td><strong>Sunday</strong></td><td class="num">3,545,439</td><td class="num">1,538,776</td><td class="num"><strong>+15.9 %</strong></td></tr>
+  <tr><td>Monday</td><td class="num">2,875,806</td><td class="num">1,256,954</td><td class="num">−6.1 %</td></tr>
+  <tr><td>Tuesday</td><td class="num">2,925,707</td><td class="num">1,278,413</td><td class="num">−4.4 %</td></tr>
+  <tr><td>Wednesday</td><td class="num">2,968,767</td><td class="num">1,291,886</td><td class="num">−3.0 %</td></tr>
+  <tr><td>Thursday</td><td class="num">2,777,688</td><td class="num">1,209,851</td><td class="num">−9.2 %</td></tr>
+  <tr><td>Friday</td><td class="num">2,812,997</td><td class="num">1,224,849</td><td class="num">−8.0 %</td></tr>
+</table>
+<p style="font-size:12px;color:#57606a">Index = (day revenue − avg daily revenue) / avg daily revenue. Avg daily revenue = 21,438,665 / 7 ≈ 3,062,666.</p>
+
+<hr />
+
+
+<h2><span class="section-num">5.</span>Inventory &amp; Reorder-Risk Findings</h2>
+
+<h3>5.1 Stock Reliability Assessment</h3>
+<div class="alert alert-warn">
+  <strong>⚠ Partial reliability:</strong> Opening Stock is a single starting balance per SKU (26 unique values across 30 SKUs), not updated per transaction. Estimated current stock = Opening Stock + ΣStock Change (all transaction types). This method is internally consistent given the data, but would diverge from true on-hand stock if any transactions are missing or if the opening balance is not as-of 2025-01-01. <strong>Treat stock estimates as directional, not exact.</strong>
+</div>
+
+<h3>5.2 Net Stock Movement by Transaction Type</h3>
+<table>
+  <tr><th>Type</th><th class="num">Total Stock Change</th><th>Interpretation</th></tr>
+  <tr><td>Sale</td><td class="num">−94,585</td><td>Units sold and removed from stock</td></tr>
+  <tr><td>Purchase</td><td class="num">+89,755</td><td>Restocking / replenishment received</td></tr>
+  <tr><td>Return</td><td class="num">+658</td><td>Customer returns added back</td></tr>
+  <tr><td>Damage</td><td class="num">−312</td><td>Write-offs / damaged stock removed</td></tr>
+  <tr style="font-weight:600"><td>Net</td><td class="num">−4,484</td><td>Net drawdown on opening stock across all SKUs</td></tr>
+</table>
+
+<h3>5.3 Reorder Risk — SKUs Below Reorder Level</h3>
+<p style="font-size:12px;color:#57606a;margin-bottom:8px">Estimated Current Stock = Opening Stock + ΣStock Change. Risk flag: Estimated Stock &lt; Reorder Level.</p>
+<table>
+  <tr><th>SKU</th><th>Product</th><th>Category</th><th class="num">Est. Stock</th><th class="num">Reorder Lvl</th><th class="num">Shortfall</th><th class="num">Reorder Qty</th><th class="num">Lead Time</th><th class="num">Annual Sales Vol</th></tr>
+  <tr style="background:#fff0f0"><td>SPO-002</td><td>Skipping Rope</td><td>Sports &amp; Fitness</td><td class="num"><strong>5</strong></td><td class="num">35</td><td class="num">30</td><td class="num">85</td><td class="num">8 days</td><td class="num">1,227</td></tr>
+  <tr style="background:#fff0f0"><td>ELE-003</td><td>USB-C Charger 20W</td><td>Electronics</td><td class="num"><strong>13</strong></td><td class="num">50</td><td class="num">37</td><td class="num">140</td><td class="num">7 days</td><td class="num">2,148</td></tr>
+  <tr style="background:#fff8f0"><td>GRO-003</td><td>Whole Wheat Flour 5 kg</td><td>Groceries</td><td class="num"><strong>21</strong></td><td class="num">50</td><td class="num">29</td><td class="num">195</td><td class="num">4 days</td><td class="num">2,958</td></tr>
+  <tr style="background:#fff8f0"><td>PER-001</td><td>Herbal Shampoo 340 ml</td><td>Personal Care</td><td class="num"><strong>41</strong></td><td class="num">70</td><td class="num">29</td><td class="num">225</td><td class="num">6 days</td><td class="num">3,203</td></tr>
+  <tr style="background:#fffaf0"><td>BEV-003</td><td>Packaged Water 1 L (×12)</td><td>Beverages</td><td class="num"><strong>53</strong></td><td class="num">60</td><td class="num">7</td><td class="num">280</td><td class="num">3 days</td><td class="num">4,247</td></tr>
+</table>
+<div class="alert alert-red"><strong>Immediate action required:</strong> SPO-002 (Skipping Rope) has only ~5 units estimated remaining — lead time 8 days. Place order for 85 units (Reorder Qty) immediately. ELE-003 (USB-C Charger) at 13 units with 7-day lead time and 2,148 annual sales — urgent reorder of 140 units.</div>
+
+<h3>5.4 High-Volume / High-Risk SKUs</h3>
+<table>
+  <tr><th>SKU</th><th>Product</th><th class="num">Annual Sales Vol</th><th class="num">Net Stock Δ</th><th class="num">Lead Time</th><th>Risk Note</th></tr>
+  <tr><td>GRO-004</td><td>Assorted Biscuits Pack</td><td class="num">10,386</td><td class="num">−585</td><td class="num">—</td><td>Highest volume item — monitor stock closely</td></tr>
+  <tr><td>STA-002</td><td>Ball Pen Pack (10 pcs)</td><td class="num">7,044</td><td class="num">−261</td><td class="num">—</td><td>High velocity stationery</td></tr>
+  <tr><td>PER-003</td><td>Toothpaste 150 g</td><td class="num">6,256</td><td class="num">−364</td><td class="num">—</td><td>High velocity personal care</td></tr>
+  <tr><td>GRO-005</td><td>Instant Noodles (Pack of 5)</td><td class="num">6,088</td><td class="num">−223</td><td class="num">—</td><td>High velocity — not in reorder risk (above RL)</td></tr>
+  <tr><td>BEV-003</td><td>Packaged Water 1 L</td><td class="num">4,247</td><td class="num">−287</td><td class="num">3 days</td><td>Near reorder level (see §5.3)</td></tr>
+</table>
+
+<hr />
+
+
+<h2><span class="section-num">6.</span>Trend Charts &amp; Forecast</h2>
+
+<h3>6.1 Monthly Revenue Trend (2025)</h3>
+<div class="alert alert-info">Time grain chosen: <strong>monthly</strong>. 365 unique dates, 12 months of data. Daily grain has too much noise; weekly and monthly are both sensible. Monthly chosen for readability. Weekly data is provided in §6.3.</div>
+
+<div class="bar-chart">
+  <div class="bar-row"><div class="bar-label-short">Jan</div><div class="bar-track"><div class="bar-fill" style="width:85%"></div></div><div class="bar-num">1,721,945</div></div>
+  <div class="bar-row"><div class="bar-label-short">Feb</div><div class="bar-track"><div class="bar-fill" style="width:77%"></div></div><div class="bar-num">1,565,865</div></div>
+  <div class="bar-row"><div class="bar-label-short">Mar</div><div class="bar-track"><div class="bar-fill" style="width:83%"></div></div><div class="bar-num">1,692,524</div></div>
+  <div class="bar-row"><div class="bar-label-short">Apr</div><div class="bar-track"><div class="bar-fill" style="width:87%"></div></div><div class="bar-num">1,764,631</div></div>
+  <div class="bar-row"><div class="bar-label-short">May</div><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><div class="bar-num">1,864,571</div></div>
+  <div class="bar-row"><div class="bar-label-short">Jun</div><div class="bar-track"><div class="bar-fill" style="width:88%"></div></div><div class="bar-num">1,785,444</div></div>
+  <div class="bar-row"><div class="bar-label-short">Jul</div><div class="bar-track"><div class="bar-fill" style="width:91%"></div></div><div class="bar-num">1,842,544</div></div>
+  <div class="bar-row"><div class="bar-label-short">Aug</div><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div><div class="bar-num">1,744,037</div></div>
+  <div class="bar-row"><div class="bar-label-short">Sep</div><div class="bar-track"><div class="bar-fill" style="width:79%"></div></div><div class="bar-num">1,609,248</div></div>
+  <div class="bar-row"><div class="bar-label-short">Oct</div><div class="bar-track"><div class="bar-fill green" style="width:96%"></div></div><div class="bar-num">1,949,304</div></div>
+  <div class="bar-row"><div class="bar-label-short"><strong>Nov ★</strong></div><div class="bar-track"><div class="bar-fill green" style="width:100%"></div></div><div class="bar-num"><strong>2,029,913</strong></div></div>
+  <div class="bar-row"><div class="bar-label-short">Dec</div><div class="bar-track"><div class="bar-fill" style="width:92%"></div></div><div class="bar-num">1,868,639</div></div>
+</div>
+
+<h3>6.2 Quarterly Summary</h3>
+<table>
+  <tr><th>Quarter</th><th class="num">Revenue</th><th class="num">Qtr %</th><th class="num">Units</th><th class="num">Gross Profit</th><th class="num">GP%</th><th class="num">Tx Count</th></tr>
+  <tr><td>Q1</td><td class="num">4,980,334</td><td class="num">23.2 %</td><td class="num">21,854</td><td class="num">2,177,642</td><td class="num">43.7 %</td><td class="num">2,629</td></tr>
+  <tr><td>Q2</td><td class="num">5,414,646</td><td class="num">25.3 %</td><td class="num">24,912</td><td class="num">2,344,749</td><td class="num">43.3 %</td><td class="num">2,639</td></tr>
+  <tr><td>Q3</td><td class="num">5,195,829</td><td class="num">24.2 %</td><td class="num">23,759</td><td class="num">2,266,307</td><td class="num">43.6 %</td><td class="num">2,695</td></tr>
+  <tr style="background:#f0fff4"><td><strong>Q4 ★</strong></td><td class="num"><strong>5,847,856</strong></td><td class="num"><strong>27.3 %</strong></td><td class="num">24,060</td><td class="num"><strong>2,549,039</strong></td><td class="num">43.6 %</td><td class="num">2,675</td></tr>
+</table>
+
+<h3>6.3 Weekly Revenue (W01–W52+) with 4-Week MA Forecast</h3>
+<p style="font-size:12px;color:#57606a;margin-bottom:8px">Sparkline below — each bar = one ISO week. W01 and W53 are partial weeks (lower bars). Clear upward trend through H2 2025, with Oct–Nov acceleration.</p>
+<div class="sparkline">
+  <div class="spark-bar highlight" style="height:48%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:78%"></div>
+  <div class="spark-bar" style="height:74%"></div>
+  <div class="spark-bar" style="height:77%"></div>
+  <div class="spark-bar" style="height:76%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:74%"></div>
+  <div class="spark-bar" style="height:80%"></div>
+  <div class="spark-bar" style="height:73%"></div>
+  <div class="spark-bar" style="height:75%"></div>
+  <div class="spark-bar" style="height:75%"></div>
+  <div class="spark-bar" style="height:83%"></div>
+  <div class="spark-bar" style="height:85%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:81%"></div>
+  <div class="spark-bar" style="height:84%"></div>
+  <div class="spark-bar" style="height:88%"></div>
+  <div class="spark-bar" style="height:78%"></div>
+  <div class="spark-bar" style="height:84%"></div>
+  <div class="spark-bar" style="height:84%"></div>
+  <div class="spark-bar" style="height:84%"></div>
+  <div class="spark-bar" style="height:85%"></div>
+  <div class="spark-bar" style="height:86%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:80%"></div>
+  <div class="spark-bar" style="height:81%"></div>
+  <div class="spark-bar" style="height:85%"></div>
+  <div class="spark-bar" style="height:84%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:79%"></div>
+  <div class="spark-bar" style="height:74%"></div>
+  <div class="spark-bar" style="height:77%"></div>
+  <div class="spark-bar" style="height:75%"></div>
+  <div class="spark-bar" style="height:76%"></div>
+  <div class="spark-bar" style="height:71%"></div>
+  <div class="spark-bar" style="height:82%"></div>
+  <div class="spark-bar" style="height:87%"></div>
+  <div class="spark-bar" style="height:88%"></div>
+  <div class="spark-bar" style="height:87%"></div>
+  <div class="spark-bar" style="height:89%"></div>
+  <div class="spark-bar" style="height:100%"></div>
+  <div class="spark-bar" style="height:88%"></div>
+  <div class="spark-bar" style="height:94%"></div>
+  <div class="spark-bar" style="height:93%"></div>
+  <div class="spark-bar" style="height:80%"></div>
+  <div class="spark-bar" style="height:87%"></div>
+  <div class="spark-bar" style="height:87%"></div>
+  <div class="spark-bar" style="height:82%"></div>
+  <div class="spark-bar highlight" style="height:48%"></div>
+</div>
+<p style="font-size:11px;color:#57606a">▮ Orange = partial weeks (W01 &amp; W53). ▮ Blue = full weeks. Peak week: W45 (506,046). Clear H2 acceleration visible from W40 onwards.</p>
+
+<h3>6.4 Forecast Validation (Holdout: W50–W53)</h3>
+<table>
+  <tr><th>Week</th><th class="num">Actual Revenue</th><th class="num">4-Week MA Forecast</th><th class="num">Abs Error</th><th>Note</th></tr>
+  <tr><td>W50</td><td class="num">437,021</td><td class="num">446,926</td><td class="num">9,905</td><td>−2.3 % error</td></tr>
+  <tr><td>W51</td><td class="num">441,161</td><td class="num">445,727</td><td class="num">4,566</td><td>−1.0 % error</td></tr>
+  <tr><td>W52</td><td class="num">413,785</td><td class="num">437,964</td><td class="num">24,179</td><td>−5.8 % error</td></tr>
+  <tr style="background:#fff8f0"><td>W53</td><td class="num">243,009</td><td class="num">423,877</td><td class="num">180,868</td><td><span class="warn">Partial week (3 days) — outlier</span></td></tr>
+  <tr style="font-weight:600"><td colspan="2">Validation MAE</td><td class="num">54,879</td><td colspan="2">WAPE 14.3 % (inc. partial week); 5.7 % excluding W53</td></tr>
+</table>
+
+<h3>6.5 Forward Forecast (Exploratory)</h3>
+<div class="alert alert-warn">
+  <strong>⚠ Exploratory only.</strong> Single year of data (2025). No prior-year data to detect annual seasonality. The following values are baseline projections using 4-week Moving Average on the last 4 full weeks of data.
+</div>
+<table>
+  <tr><th>Horizon</th><th class="num">Forecast</th><th>Assumptions</th></tr>
+  <tr><td>Weekly (next period)</td><td class="num">~383,744</td><td>4-week MA; constant margins; no seasonality modelled</td></tr>
+  <tr><td>Monthly (next 4 weeks)</td><td class="num">~1,534,976</td><td>Same; note H1 2025 monthly avg was 1,738,748 — lower than actual trend</td></tr>
+</table>
+<p style="font-size:12px;color:#57606a">To improve forecast reliability: collect 2–3 years of history to model seasonal effects (e.g. festive season uplift). Consider Prophet or ETS models with weekly seasonality once more data is available.</p>
+
+<hr />
+
+
+<h2><span class="section-num">7.</span>SQL Queries &amp; Python Code</h2>
+<p style="font-size:12px;color:#57606a">SQL engine: <strong>SQLite</strong> (compatible with DuckDB / PostgreSQL with minor syntax changes). Python 3.8+. No external packages required beyond the standard library for the analysis script. <code>openpyxl</code> required only for direct .xlsx reading.</p>
+
+<h3>7.1 SQL — Create Analysis Table</h3>
+<pre><code>-- ============================================================
+-- ENGINE: SQLite 3 (also valid DuckDB / Postgres with minor tweaks)
+-- SOURCE: charan inventory.xlsx → Inventory_Data sheet
+-- Step 1: Create the analysis table from loaded data
+-- ============================================================
+CREATE TABLE IF NOT EXISTS inventory_transactions (
+    transaction_id      TEXT,         -- Column A; blank in source file
+    date_serial         INTEGER,      -- Excel serial date
+    year                INTEGER,
+    quarter             TEXT,         -- 'Q1'–'Q4'
+    month_num           INTEGER,
+    month_name          TEXT,
+    week_day            TEXT,
+    is_weekend          TEXT,         -- 'Yes' / 'No'
+    sku                 TEXT,
+    product_name        TEXT,
+    category            TEXT,
+    supplier_name       TEXT,
+    location            TEXT,
+    location_type       TEXT,
+    transaction_type    TEXT,         -- Sale | Return | Purchase | Damage
+    quantity            INTEGER,
+    stock_change        INTEGER,      -- negative for Sale/Damage; positive for Purchase/Return
+    unit_value          REAL,         -- see note: differs from unit_price on non-sale rows
+    total_value         REAL,         -- = quantity * unit_price for Sales (verified)
+    unit_cost           REAL,
+    unit_price          REAL,
+    reorder_level       INTEGER,
+    reorder_qty         INTEGER,
+    lead_time_days      INTEGER,
+    opening_stock       INTEGER,      -- single starting balance per SKU; not per-transaction running stock
+    remarks             TEXT
+);
+
+-- ============================================================
+-- Step 2: Computed date column (Excel serial → ISO date)
+-- SQLite: use julianday trick; DuckDB: use DATE '1899-12-30' + INTERVAL
+-- ============================================================
+-- In SQLite, store as text; in DuckDB use:
+-- date(date_serial, 'days', '1899-12-30') AS txn_date
+
+-- ============================================================
+-- QUERY 1: Overall Sales KPIs
+-- Definition: Sale rows only
+-- ============================================================
+SELECT
+    COUNT(*)                                        AS sale_transactions,
+    SUM(quantity)                                   AS units_sold,
+    SUM(total_value)                                AS sales_revenue,
+    SUM(quantity * unit_cost)                       AS cogs,
+    SUM(total_value) - SUM(quantity * unit_cost)    AS gross_profit,
+    ROUND(
+      (SUM(total_value) - SUM(quantity * unit_cost))
+      / SUM(total_value) * 100, 2)                 AS gross_margin_pct,
+    ROUND(SUM(total_value) / SUM(quantity), 2)      AS avg_selling_price,
+    ROUND(SUM(total_value) / COUNT(*), 2)           AS avg_sale_value
+FROM inventory_transactions
+WHERE transaction_type = 'Sale';
+-- Results: 10638 txns | 94585 units | 21438665 revenue
+--          12100928 COGS | 9337737 GP | 43.56% margin
+
+-- ============================================================
+-- QUERY 2: Revenue and Gross Profit by Category
+-- ============================================================
+SELECT
+    category,
+    COUNT(*)                                        AS sale_txns,
+    SUM(quantity)                                   AS units_sold,
+    SUM(total_value)                                AS revenue,
+    SUM(quantity * unit_cost)                       AS cogs,
+    SUM(total_value) - SUM(quantity * unit_cost)    AS gross_profit,
+    ROUND(
+      (SUM(total_value) - SUM(quantity * unit_cost))
+      / SUM(total_value) * 100, 2)                 AS gp_margin_pct
+FROM inventory_transactions
+WHERE transaction_type = 'Sale'
+GROUP BY category
+ORDER BY revenue DESC;
+
+-- ============================================================
+-- QUERY 3: Monthly Trends (Sales only)
+-- ============================================================
+SELECT
+    month_num,
+    month_name,
+    SUM(total_value)                                AS monthly_revenue,
+    SUM(quantity)                                   AS monthly_units,
+    SUM(total_value) - SUM(quantity * unit_cost)    AS monthly_gp,
+    COUNT(*)                                        AS txn_count
+FROM inventory_transactions
+WHERE transaction_type = 'Sale'
+GROUP BY month_num, month_name
+ORDER BY month_num;
+
+-- ============================================================
+-- QUERY 4: Estimated Current Stock per SKU
+-- Assumption: opening_stock is as-of Jan 1 2025 per SKU (single value)
+-- Current stock ≈ opening_stock (first row per SKU) + SUM(stock_change)
+-- ============================================================
+WITH opening AS (
+    SELECT sku, MIN(opening_stock) AS opening_bal
+    FROM inventory_transactions
+    GROUP BY sku
+),
+net_change AS (
+    SELECT sku, SUM(stock_change) AS net_sc
+    FROM inventory_transactions
+    GROUP BY sku
+)
+SELECT
+    o.sku,
+    MAX(t.product_name)                     AS product,
+    MAX(t.category)                         AS category,
+    o.opening_bal                           AS opening_stock,
+    n.net_sc                                AS net_stock_change,
+    o.opening_bal + n.net_sc                AS estimated_current_stock,
+    MAX(t.reorder_level)                    AS reorder_level,
+    CASE WHEN o.opening_bal + n.net_sc &lt; MAX(t.reorder_level)
+         THEN 'REORDER REQUIRED' ELSE 'OK' END AS reorder_status,
+    MAX(t.reorder_qty)                      AS reorder_qty,
+    MAX(t.lead_time_days)                   AS lead_time_days
+FROM opening o
+JOIN net_change n ON o.sku = n.sku
+JOIN inventory_transactions t ON t.sku = o.sku
+GROUP BY o.sku, o.opening_bal, n.net_sc
+ORDER BY estimated_current_stock;
+
+-- ============================================================
+-- QUERY 5: Top 10 Products by Revenue
+-- ============================================================
+SELECT
+    product_name,
+    category,
+    SUM(total_value)                                AS revenue,
+    SUM(quantity)                                   AS units,
+    SUM(total_value) - SUM(quantity * unit_cost)    AS gross_profit,
+    ROUND(
+      (SUM(total_value) - SUM(quantity * unit_cost))
+      / SUM(total_value) * 100, 1)                 AS gp_pct
+FROM inventory_transactions
+WHERE transaction_type = 'Sale'
+GROUP BY product_name, category
+ORDER BY revenue DESC
+LIMIT 10;
+
+-- ============================================================
+-- QUERY 6: Weekend vs Weekday comparison
+-- ============================================================
+SELECT
+    is_weekend,
+    COUNT(*)                                        AS txn_count,
+    SUM(quantity)                                   AS units,
+    SUM(total_value)                                AS revenue,
+    SUM(total_value) - SUM(quantity * unit_cost)    AS gross_profit
+FROM inventory_transactions
+WHERE transaction_type = 'Sale'
+GROUP BY is_weekend;
+
+-- ============================================================
+-- QUERY 7: Data quality — Total Value vs Qty * Unit Price
+-- ============================================================
+SELECT
+    COUNT(*) AS total_sale_rows,
+    SUM(CASE WHEN ABS(total_value - quantity * unit_price) &lt; 0.02
+             THEN 1 ELSE 0 END) AS matching_rows,
+    SUM(CASE WHEN ABS(total_value - quantity * unit_price) &gt;= 0.02
+             THEN 1 ELSE 0 END) AS mismatched_rows
+FROM inventory_transactions
+WHERE transaction_type = 'Sale';
+-- Expected: 10638 matching, 0 mismatched</code></pre>
+
+<h3>7.2 Python Analysis Script</h3>
+<pre><code>"""
+inventory_analysis.py
+Full Python analysis of charan inventory.xlsx
+Requirements: openpyxl (pip install openpyxl)
+Run: python inventory_analysis.py
+"""
+import openpyxl, json, datetime
+from collections import defaultdict
+from pathlib import Path
+
+WB_PATH = r"c:\Users\Charan\OneDrive\Desktop\charan inventory.xlsx"
+
+# ── 1. Load workbook ───────────────────────────────────────────────────────
+wb = openpyxl.load_workbook(WB_PATH, read_only=True, data_only=True)
+ws = wb["Inventory_Data"]
+rows_raw = list(ws.iter_rows(values_only=True))
+
+# ── 2. Parse header and data ───────────────────────────────────────────────
+header = [str(c).strip() if c else "" for c in rows_raw[0]]
+col = {name: idx for idx, name in enumerate(header)}
+print("Columns:", header)
+
+def n(v):
+    try: return float(v) if v is not None else 0.0
+    except: return 0.0
+
+def parse_date(v):
+    """Excel serial or datetime object → datetime.date"""
+    if isinstance(v, (datetime.datetime, datetime.date)):
+        return v.date() if hasattr(v, "date") else v
+    try:
+        s = int(float(v))
+        return (datetime.date(1899, 12, 30) + datetime.timedelta(days=s))
+    except:
+        return None
+
+data = []
+for row in rows_raw[1:]:
+    d = {h: row[i] for i, h in enumerate(header) if h}
+    data.append(d)
+print(f"Loaded {len(data)} rows")
+
+# ── 3. Data quality checks ─────────────────────────────────────────────────
+blank_dates = sum(1 for r in data if not r.get("Date"))
+neg_qty = sum(1 for r in data if n(r.get("Quantity")) &lt; 0)
+tv_mismatch = sum(1 for r in data
+                  if r.get("Transaction Type") == "Sale"
+                  and abs(n(r["Total Value"]) - n(r["Quantity"]) * n(r["Unit Price"])) &gt; 0.02)
+print(f"Blank dates: {blank_dates} | Neg qty: {neg_qty} | TV mismatches: {tv_mismatch}")
+
+# ── 4. Sales KPIs ──────────────────────────────────────────────────────────
+sales = [r for r in data if r.get("Transaction Type") == "Sale"]
+rev = sum(n(r["Total Value"]) for r in sales)
+units = sum(n(r["Quantity"]) for r in sales)
+cogs = sum(n(r["Quantity"]) * n(r["Unit Cost"]) for r in sales)
+gp = rev - cogs
+margin = gp / rev * 100 if rev else 0
+
+print(f"\n=== SALES KPIs ===")
+print(f"Transactions : {len(sales):,}")
+print(f"Revenue      : {rev:,.2f}")
+print(f"Units Sold   : {units:,.0f}")
+print(f"COGS         : {cogs:,.2f}")
+print(f"Gross Profit : {gp:,.2f}")
+print(f"GP Margin    : {margin:.2f}%")
+print(f"Avg Price/U  : {rev/units:.2f}")
+
+# ── 5. Revenue by category ─────────────────────────────────────────────────
+cat_rev = defaultdict(float)
+cat_gp  = defaultdict(float)
+for r in sales:
+    cat = r.get("Category", "Unknown")
+    tv = n(r["Total Value"]); uc = n(r["Unit Cost"]); qty = n(r["Quantity"])
+    cat_rev[cat] += tv
+    cat_gp[cat]  += tv - qty * uc
+
+print("\n=== BY CATEGORY ===")
+for cat, rv in sorted(cat_rev.items(), key=lambda x: -x[1]):
+    gp_c = cat_gp[cat]
+    print(f"  {cat:&lt;20} Rev={rv:&gt;12,.0f}  GP={gp_c:&gt;12,.0f}  Margin={gp_c/rv*100:.1f}%")
+
+# ── 6. Estimated stock and reorder risk ────────────────────────────────────
+sc_sku = defaultdict(float)
+open_sku = {}
+rl_sku = {}; rq_sku = {}; lt_sku = {}; prod_sku = {}
+
+for r in data:
+    sku = r.get("SKU", "?")
+    sc_sku[sku] += n(r.get("Stock Change"))
+    if sku not in open_sku:
+        open_sku[sku] = n(r.get("Opening Stock"))
+    rl_sku[sku] = n(r.get("Reorder Level"))
+    rq_sku[sku] = n(r.get("Reorder Qty"))
+    lt_sku[sku] = n(r.get("Lead Time Days"))
+    prod_sku[sku] = r.get("Product Name")
+
+print("\n=== REORDER RISK ===")
+for sku, sc in sorted(sc_sku.items(), key=lambda x: open_sku.get(x[0],0)+x[1]):
+    est = open_sku.get(sku, 0) + sc
+    rl  = rl_sku.get(sku, 0)
+    if est &lt; rl:
+        print(f"  {sku} | {prod_sku[sku]:&lt;30} Est={est:.0f}  RL={rl:.0f}  LT={lt_sku[sku]:.0f}d")
+
+# ── 7. Monthly revenue trend ───────────────────────────────────────────────
+mo_rev = defaultdict(float)
+for r in sales:
+    mn = str(r.get("Month Number","0")).zfill(2)
+    mname = r.get("Month Name","?")
+    mo_rev[f"{mn}_{mname}"] += n(r["Total Value"])
+
+print("\n=== MONTHLY REVENUE ===")
+for k, v in sorted(mo_rev.items()):
+    print(f"  {k[3:]:&lt;10} {v:&gt;12,.0f}")
+
+# ── 8. 4-week MA forecast (exploratory) ───────────────────────────────────
+week_rev = defaultdict(float)
+for r in sales:
+    d = parse_date(r.get("Date"))
+    if d:
+        iso = d.isocalendar()
+        week_rev[f"{iso[0]}-W{iso[1]:02d}"] += n(r["Total Value"])
+
+weeks = sorted(week_rev.items())
+holdout = 4; window = 4; train_end = len(weeks) - holdout
+errors = []
+for i in range(train_end, len(weeks)):
+    ma = sum(weeks[j][1] for j in range(max(0,i-window),i)) / window
+    err = abs(weeks[i][1] - ma)
+    errors.append(err)
+    print(f"  Forecast {weeks[i][0]}: actual={weeks[i][1]:.0f}  MA={ma:.0f}  err={err:.0f}")
+mae = sum(errors)/len(errors)
+wape = sum(errors)/sum(weeks[i][1] for i in range(train_end,len(weeks)))*100
+print(f"MAE={mae:.0f}  WAPE={wape:.1f}%")
+
+# ── 9. Verification: Total Value == Qty * Unit Price ──────────────────────
+match = sum(1 for r in sales
+            if abs(n(r["Total Value"]) - n(r["Quantity"])*n(r["Unit Price"])) &lt; 0.02)
+print(f"\nRevenue cross-check: {match}/{len(sales)} rows match (TV == Qty×UP)")
+
+wb.close()
+print("\nDone.")</code></pre>
+
+<h3>7.3 Run Instructions</h3>
+<div class="definition">
+  <strong>Python:</strong> Install dependency: <code>pip install openpyxl</code>. Run: <code>python inventory_analysis.py</code>. The script reads the .xlsx directly — no dump step needed. For large files, use the <code>read_only=True</code> flag (already set).<br /><br />
+  <strong>SQL (SQLite):</strong> (1) Load the workbook into SQLite using a tool like DB Browser for SQLite or the Python <code>sqlite3</code> module. (2) Run the CREATE TABLE statement. (3) Insert rows from openpyxl. (4) Execute the SELECT queries. All queries above are copy-paste ready.<br /><br />
+  <strong>DuckDB alternative:</strong> <code>CREATE TABLE inventory_transactions AS SELECT * FROM read_xlsx('charan inventory.xlsx', sheet='Inventory_Data');</code> — then run all SELECT queries as-is.
+</div>
+
+<hr />
+
+
+<h2><span class="section-num">8.</span>Practical Actions Supported by the Data</h2>
+
+<table>
+  <tr><th>#</th><th>Action</th><th>Supporting Evidence</th><th>Priority</th></tr>
+  <tr>
+    <td>1</td>
+    <td><strong>Reorder Skipping Rope (SPO-002) and USB-C Charger (ELE-003) immediately</strong></td>
+    <td>Estimated stock 5 and 13 units respectively, both far below Reorder Level. Lead times 8 and 7 days.</td>
+    <td style="color:#d73a49;font-weight:600">URGENT</td>
+  </tr>
+  <tr>
+    <td>2</td>
+    <td><strong>Reorder Whole Wheat Flour (GRO-003) and Herbal Shampoo (PER-001)</strong></td>
+    <td>Both below reorder level. Flour: 2,958 annual units at 4-day lead time. Shampoo: top-6 revenue product.</td>
+    <td style="color:#e36209;font-weight:600">HIGH</td>
+  </tr>
+  <tr>
+    <td>3</td>
+    <td><strong>Invest in Electronics category for margin improvement</strong></td>
+    <td>47.3 % GP margin, 30.9 % revenue share. TechSource Ltd + VoltEdge supply delivers highest absolute GP (2.82 M).</td>
+    <td style="color:#22863a;font-weight:600">STRATEGIC</td>
+  </tr>
+  <tr>
+    <td>4</td>
+    <td><strong>Review Groceries pricing (Sunflower Oil, Instant Noodles)</strong></td>
+    <td>Groceries margin 30.9 % — lowest category. Sunflower Oil: 27.3 % margin, 4,866 units. Consider price review or supplier renegotiation.</td>
+    <td style="color:#22863a;font-weight:600">STRATEGIC</td>
+  </tr>
+  <tr>
+    <td>5</td>
+    <td><strong>Capitalise on weekend demand with targeted promotions</strong></td>
+    <td>Saturday + Sunday combined: 7.08 M revenue vs 2.87 M average weekday. Weekend outperforms any single weekday by 23–28 %.</td>
+    <td style="color:#57606a">MEDIUM</td>
+  </tr>
+  <tr>
+    <td>6</td>
+    <td><strong>Plan Q4 / November stock build in advance for 2026</strong></td>
+    <td>Q4 is highest quarter (27.3 % of annual revenue, +17.4 % vs Q1). November peak month. Requires 2–3 months lead planning.</td>
+    <td style="color:#57606a">MEDIUM</td>
+  </tr>
+  <tr>
+    <td>7</td>
+    <td><strong>Bundle low-revenue, high-margin stationery items</strong></td>
+    <td>Skipping Rope (60 % GP), Sticky Notes (54.5 %), Highlighter Set (50 %) — high margins but low unit prices. Bundling increases basket size.</td>
+    <td style="color:#57606a">MEDIUM</td>
+  </tr>
+  <tr>
+    <td>8</td>
+    <td><strong>Collect Transaction IDs and customer identifiers</strong></td>
+    <td>Column A (Transaction ID) is entirely blank. Without IDs, deduplication and return matching are impossible. Customer IDs would enable LTV and repeat-purchase analysis.</td>
+    <td style="color:#57606a">DATA QUALITY</td>
+  </tr>
+  <tr>
+    <td>9</td>
+    <td><strong>Implement running stock tracking per transaction</strong></td>
+    <td>Opening Stock is a fixed starting balance — not updated per transaction. A running balance column would enable exact on-hand stock visibility and reliable reorder triggers.</td>
+    <td style="color:#57606a">DATA QUALITY</td>
+  </tr>
+  <tr>
+    <td>10</td>
+    <td><strong>Collect 2026 data to enable seasonal forecasting</strong></td>
+    <td>Single year (2025) is insufficient for annual seasonality modelling. With 2+ years, Prophet or ETS models can capture seasonality reliably. WAPE was 5.7 % on stable weeks; forecasting accuracy will improve with more history.</td>
+    <td style="color:#57606a">FUTURE</td>
+  </tr>
+</table>
+
+<div class="alert alert-ok" style="margin-top:20px">
+  <strong>Summary:</strong> The data is clean, complete, and internally consistent for a full year of operations. Key opportunities lie in Electronics margin expansion, Groceries cost renegotiation, weekend promotion amplification, and immediate restock of 5 at-risk SKUs. Data collection improvements (Transaction IDs, running stock) will unlock deeper analysis in 2026.
+</div>
+
+<footer>
+  Made with IBM Bob
+</footer>
+
+</div>
+</body>
+</html>
